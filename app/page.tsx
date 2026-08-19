@@ -14,43 +14,56 @@ export default function QuizPage() {
   ];
 
   const [selectedTopic, setSelectedTopic] = useState(topics[0]);
-  const [questionsCount, setQuestionsCount] = useState(4); // Змінимо на 4, бо у нас поки 4 питання
+  const [questionsCount, setQuestionsCount] = useState(4);
 
-  // Стани для процесу гри
   const [isQuizStarted, setIsQuizStarted] = useState(false);
   const [isQuizFinished, setIsQuizFinished] = useState(false);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [score, setScore] = useState(0);
 
-  // Отримуємо питання для обраної теми (якщо немає, беремо пустий масив)
+  const [startTime, setStartTime] = useState<number | null>(null);
+  const [averageTime, setAverageTime] = useState<number>(0);
+
   const currentQuestions = quizQuestions[selectedTopic] || [];
 
   const handleStart = () => {
     if (currentQuestions.length === 0) {
-      alert("Для цієї теми ще немає запитань! Спробуйте '1. Елементарна математика'");
+      alert("Для цієї теми ще немає запитань! Спробуйте іншу тему.");
       return;
     }
     setIsQuizStarted(true);
     setIsQuizFinished(false);
     setCurrentQuestionIndex(0);
     setScore(0);
+    setStartTime(Date.now());
+    setAverageTime(0);
   };
 
   const handleAnswerClick = (optionIndex: number) => {
-    // Перевіряємо чи відповідь правильна
+    let currentScore = score;
     if (optionIndex === currentQuestions[currentQuestionIndex].correct) {
-      setScore((prev) => prev + 1);
+      currentScore = score + 1;
+      setScore(currentScore);
     }
 
-    // Переходимо до наступного питання або завершуємо
     const nextQuestion = currentQuestionIndex + 1;
-    if (nextQuestion < currentQuestions.length && nextQuestion < questionsCount) {
+    const maxQuestions = Math.min(questionsCount, currentQuestions.length);
+
+    if (nextQuestion < maxQuestions) {
       setCurrentQuestionIndex(nextQuestion);
     } else {
       setIsQuizFinished(true);
+      if (startTime) {
+        // eslint-disable-next-line react-hooks/purity
+        const totalTimeSeconds = (Date.now() - startTime) / 1000;
+        const avg = totalTimeSeconds / maxQuestions;
+        setAverageTime(Number(avg.toFixed(1)));
+      }
     }
   };
 
+  const totalQuestions = isQuizStarted ? Math.min(questionsCount, currentQuestions.length) : 0;
+  
   return (
     <div className={styles.container}>
       <div className={styles.card}>
@@ -91,8 +104,7 @@ export default function QuizPage() {
             </button>
           </div>
         </div>
-
-        {/* 2. Основна зона тесту */}
+    {/* 2. Основна зона */}
         <div className={styles.quizZone}>
           {!isQuizStarted && (
             <>
@@ -100,7 +112,8 @@ export default function QuizPage() {
               <p className={styles.description}>Натисніть кнопку «Старт» вище, щоб запустити тест.</p>
             </>
           )}
-    {isQuizStarted && !isQuizFinished && (
+
+          {isQuizStarted && !isQuizFinished && (
             <>
               <h2 className={styles.title}>Завдання №{currentQuestionIndex + 1}</h2>
               <p className={styles.description}>{currentQuestions[currentQuestionIndex].text}</p>
@@ -118,26 +131,23 @@ export default function QuizPage() {
               </div>
             </>
           )}
+
           {isQuizFinished && (
             <>
               <h2 className={styles.title}>Тест завершено!</h2>
               <p className={styles.description}>
-                Ваш результат: <strong>{score}</strong> з {Math.min(questionsCount, currentQuestions.length)} правильних відповідей.
+                Ваш результат: <strong>{score}</strong> з {totalQuestions} правильних відповідей.
               </p>
             </>
           )}
         </div>
-
-        {/* 3. Статистика внизу */}
+       {/* 3. Статистика */}
         <div className={styles.statsPanel}>
-          <div className={`${styles.statRow} ${styles.statRowRightSpace}`}>
-            <span>Правильних відповідей: <strong className={styles.highlight}>{score} з {isQuizStarted ? Math.min(questionsCount, currentQuestions.length) : 0}</strong></span>
-            <span className={styles.greenText}>Краще ніж 80%</span>
-          </div>
-          <div className={`${styles.statRow} ${styles.statRowLine}`}>
-            <span>Середній час відповіді: <strong className={styles.highlight}>5,6 с</strong></span>
-            <span className={styles.greenText}>Краще ніж 70%</span>
-          </div>
+          <span>Правильних відповідей: <strong className={styles.highlight}>{score} з {totalQuestions}</strong></span>
+          <span className={styles.greenText}>Краще ніж 80%</span>
+          
+          <span>Середній час відповіді: <strong className={styles.highlight}>{averageTime > 0 ? averageTime : '5,6'} с</strong></span>
+          <span className={styles.greenText}>Краще ніж 70%</span>
         </div>
 
       </div>
