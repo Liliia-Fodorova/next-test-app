@@ -24,11 +24,15 @@ export default function QuizPage() {
   const [startTime, setStartTime] = useState<number | null>(null);
   const [averageTime, setAverageTime] = useState<number>(0);
 
+  // --- Новые состояния для подсветки ---
+  const [selectedAnswerIndex, setSelectedAnswerIndex] = useState<number | null>(null);
+  const [isShowingFeedback, setIsShowingFeedback] = useState(false);
+
   const currentQuestions = quizQuestions[selectedTopic] || [];
 
   const handleStart = () => {
     if (currentQuestions.length === 0) {
-      alert("Для цієї теми ще немає запитань! Спробуйте іншу тему.");
+      alert("Для цієї теми ще немає запитань!");
       return;
     }
     setIsQuizStarted(true);
@@ -37,33 +41,45 @@ export default function QuizPage() {
     setScore(0);
     setStartTime(Date.now());
     setAverageTime(0);
+    setSelectedAnswerIndex(null);
+    setIsShowingFeedback(false);
   };
 
   const handleAnswerClick = (optionIndex: number) => {
-    let currentScore = score;
-    if (optionIndex === currentQuestions[currentQuestionIndex].correct) {
-      currentScore = score + 1;
-      setScore(currentScore);
+    if (isShowingFeedback) return; // Защита от повторных кликов во время анимации
+
+    setSelectedAnswerIndex(optionIndex);
+    setIsShowingFeedback(true);
+
+    const isCorrect = optionIndex === currentQuestions[currentQuestionIndex].correct;
+    
+    if (isCorrect) {
+      setScore((prev) => prev + 1);
     }
 
-    const nextQuestion = currentQuestionIndex + 1;
-    const maxQuestions = Math.min(questionsCount, currentQuestions.length);
+    // Ждем 1.5 секунды, чтобы пользователь увидел подсветку, и переключаем вопрос
+    setTimeout(() => {
+      const nextQuestion = currentQuestionIndex + 1;
+      const maxQuestions = Math.min(questionsCount, currentQuestions.length);
 
-    if (nextQuestion < maxQuestions) {
-      setCurrentQuestionIndex(nextQuestion);
-    } else {
-      setIsQuizFinished(true);
-      if (startTime) {
-        // eslint-disable-next-line react-hooks/purity
-        const totalTimeSeconds = (Date.now() - startTime) / 1000;
-        const avg = totalTimeSeconds / maxQuestions;
-        setAverageTime(Number(avg.toFixed(1)));
+      if (nextQuestion < maxQuestions) {
+        setCurrentQuestionIndex(nextQuestion);
+        setSelectedAnswerIndex(null); // Сбрасываем выбранный ответ для нового вопроса
+        setIsShowingFeedback(false);
+      } else {
+        setIsQuizFinished(true);
+        setIsShowingFeedback(false);
+        if (startTime) {
+          const totalTimeSeconds = (Date.now() - startTime) / 1000;
+          const avg = totalTimeSeconds / maxQuestions;
+          setAverageTime(Number(avg.toFixed(1)));
+        }
       }
-    }
+    }, 1500); 
   };
 
-  const totalQuestions = isQuizStarted ? Math.min(questionsCount, currentQuestions.length) : 0;
-  
+  const totalQuestions = isQuizStarted ? Math.min(questionsCount, currentQuestions.length) : questionsCount;
+
   return (
     <div className={styles.container}>
       <div className={styles.card}>
@@ -81,7 +97,7 @@ export default function QuizPage() {
               >
                 {topics.map((topic, index) => (
                   <option key={index} value={topic}>{topic}</option>
-                ))}
+                  ))}
               </select>
             </div>
           </div>
@@ -104,7 +120,8 @@ export default function QuizPage() {
             </button>
           </div>
         </div>
-    {/* 2. Основна зона */}
+
+        {/* 2. Основна зона */}
         <div className={styles.quizZone}>
           {!isQuizStarted && (
             <>
@@ -118,16 +135,31 @@ export default function QuizPage() {
               <h2 className={styles.title}>Завдання №{currentQuestionIndex + 1}</h2>
               <p className={styles.description}>{currentQuestions[currentQuestionIndex].text}</p>
               
-              <div className={styles.grid}>
-                {currentQuestions[currentQuestionIndex].options.map((option, index) => (
-                  <button 
-                    key={index} 
-                    className={styles.answerBtn}
-                    onClick={() => handleAnswerClick(index)}
-                  >
-                    {option}
-                  </button>
-                ))}
+              {/* Если показываем фидбек, добавляем класс отключения кликов */}
+              <div className={`${styles.grid} ${isShowingFeedback ? styles.disabledGrid : ''}`}>
+                {currentQuestions[currentQuestionIndex].options.map((option, index) => {
+                  const correctIndex = currentQuestions[currentQuestionIndex].correct;
+                  
+                  // Логика подбора класса для подсветки кнопки
+                  let buttonClass = styles.answerBtn;
+                  if (isShowingFeedback) {
+                    if (index === correctIndex) {
+                      buttonClass = `${styles.answerBtn} ${styles.correctBtn}`; // Всегда подсвечиваем правильный зеленым
+                    } else if (index === selectedAnswerIndex) {
+                      buttonClass = `${styles.answerBtn} ${styles.wrongBtn}`; // Если нажали неверный — красим в красный
+                    }
+                  }
+
+                  return (
+                    <button 
+                      key={index} 
+                      className={buttonClass}
+                      onClick={() => handleAnswerClick(index)}
+                    >
+                      {option}
+                    </button>
+                  );
+                })}
               </div>
             </>
           )}
@@ -141,7 +173,8 @@ export default function QuizPage() {
             </>
           )}
         </div>
-       {/* 3. Статистика */}
+
+        {/* 3. Статистика */}
         <div className={styles.statsPanel}>
           <span>Правильних відповідей: <strong className={styles.highlight}>{score} з {totalQuestions}</strong></span>
           <span className={styles.greenText}>Краще ніж 80%</span>
