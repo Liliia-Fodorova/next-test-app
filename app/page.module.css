@@ -183,15 +183,15 @@
 }
 
 .correctBtn {
-    border-color: #10b981;
-    background-color: #d1fae5;
-    color: #065f46;
+    border-color: #10b981 !important;
+    background-color: #d1fae5 !important;
+    color: #065f46 !important;
 }
 
 .wrongBtn {
-    border-color: #ef4444;
-    background-color: #fee2e2;
-    color: #991b1b;
+    border-color: #ef4444 !important;
+    background-color: #fee2e2 !important;
+    color: #991b1b !important;
 }
 
 .disabledGrid button {
