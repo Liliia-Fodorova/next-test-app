@@ -260,7 +260,7 @@ export default function QuizPage() {
 
         {/* 3. Статистика */}
         <div className={styles.statsPanel}>
-          <span>Правильних відповідей: <strong className={styles.highlight}>{score} з {isQuizStarted ? currentQuestionIndex : 0}</strong></span>
+          <span>Правильних відповідей: <strong className={styles.highlight}>{score} з {totalQuestions}</strong></span>
           <span className={styles.greenText}>
             { currentSuccessRate >= 80 ? 'Краще ніж 80%' : currentSuccessRate >= 50 ? 'Краще ніж 50%' : 'Краще ніж 30%'}</span>
           
