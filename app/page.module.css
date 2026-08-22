@@ -1,5 +1,39 @@
+
+.lightTheme {
+    --bg-color: #ffffff;
+    --text-main: #1f2937;
+    --text-muted: #374151;
+    --text-stats: #4b5563;
+    --border-main: #94a3b8;
+    --card-bg: transparent;
+    --select-input-bg: #ffffff;
+
+   
+    --grid-color: #e2e8f0;
+    --btn-hover-border: #3b82f6;
+    --btn-hover-bg: #eff6ff;
+}
+
+.darkTheme {
+    --bg-color: #0f172a;
+    --text-main: #f8fafc;
+    --text-muted: #cbd5e1;
+    --text-stats: #94a3b8;
+    --border-main: #475569;
+    --card-bg: transparent;
+    --select-input-bg: #1e293b;
+  
+
+    /* Темная сетка */
+    --grid-color: #334155;
+    --btn-hover-border: #60a5fa;
+    --btn-hover-bg: #1e3a8a;
+}
+
+
 .container {
-    min-height: 100vh;
+    height: 100vh;
+    max-height: 100vh;
     width: 100vw;
     display: flex;
     flex-direction: column;
@@ -9,24 +43,96 @@
     box-sizing: border-box;
     margin: 0;
 
-    background-color: white;
+    /* Применяем переменные цвета и сетки */
+    background-color: var(--bg-color);
     background-image:
-        linear-gradient(#e2e8f0 1px, transparent 1px),
-        linear-gradient(90deg, #e2e8f0 1px, transparent 1px);
+        linear-gradient(var(--grid-color) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
     background-size: 24px 24px;
+    transition: background-color 0.3s ease, background-image 0.3s ease, color 0.3s ease;
+}
+
+
+.headerBar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 1400px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+  
+}
+
+.headerLeft {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.backArrow {
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--text-main);
+}
+
+.badge {
+    background-color: #10b981;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+
+.headerTitle {
+    flex: 2;
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--text-main);
+    text-align: center;
+    margin: 0;
+}
+
+.headerRight {
+    flex: 1;
+    display: flex;
+    justify-content: flex-end;
+}
+
+
+.themeToggle {
+    background-color: var(--select-input-bg);
+    border: 2px solid var(--border-main);
+    color: var(--text-main);
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.themeToggle:hover {
+    border-color: var(--btn-hover-border);
+    background-color: var(--btn-hover-bg);
 }
 
 .card {
     width: 100%;
     max-width: 1400px;
-    background: transparent;
+    background: var(--card-bg);
     border: none;
     box-shadow: none;
     padding: 0;
     box-sizing: border-box;
 }
 
-/* Верхняя панель */
 .topPanel {
     display: flex;
     flex-direction: column;
@@ -50,24 +156,26 @@
     align-items: center;
     gap: 12px;
     font-size: 20px;
-    color: #1f2937;
+    color: var(--text-main);
 }
 
 .select {
-    border: 2px solid #94a3b8;
+    border: 2px solid var(--border-main);
     border-radius: 6px;
     padding: 8px 16px;
-    background-color: white;
+    background-color: var(--select-input-bg);
+    color: var(--text-main);
     font-size: 18px;
     outline: none;
     min-width: 350px;
 }
 
 .input {
-    border: 2px solid #94a3b8;
+    border: 2px solid var(--border-main);
     border-radius: 6px;
     padding: 8px;
-    background-color: white;
+    background-color: var(--select-input-bg);
+    color: var(--text-main);
     font-size: 18px;
     outline: none;
     width: 60px;
@@ -90,7 +198,6 @@
     background-color: #059669;
 }
 
-
 .quizZone {
     width: 100%;
     text-align: center;
@@ -100,19 +207,18 @@
 .title {
     font-size: 32px;
     font-weight: bold;
-    color: #1f2937;
+    color: var(--text-main);
     margin-bottom: 20px;
     text-align: center;
 }
 
 .description {
     font-size: 24px;
-    color: #374151;
+    color: var(--text-muted);
     line-height: 1.6;
     margin-bottom: 40px;
     text-align: center;
 }
-
 
 .grid {
     display: grid;
@@ -126,17 +232,16 @@
 @media (min-width: 768px) {
     .grid {
         grid-template-columns: 1fr 1fr;
-    
     }
 }
 
 .answerBtn {
-    border: 2px solid #94a3b8;
-    background-color: white;
+    border: 2px solid var(--border-main);
+    background-color: var(--select-input-bg);
     padding: 20px 24px;
     border-radius: 8px;
     font-size: 20px;
-    color: #1f2937;
+    color: var(--text-main);
     font-weight: 500;
     cursor: pointer;
     text-align: center;
@@ -144,11 +249,11 @@
 }
 
 .answerBtn:hover {
-    border-color: #3b82f6;
-    background-color: #eff6ff;
+    border-color: var(--btn-hover-border);
+    background-color: var(--btn-hover-bg);
 }
 
-/* Нижняя статистика */
+
 .statsPanel {
     display: grid;
     grid-template-columns: minmax(250px, auto) auto;
@@ -158,7 +263,7 @@
     padding-top: 24px;
     margin-top: 60px;
     font-size: 18px;
-    color: #4b5563;
+    color: var(--text-stats);
 }
 
 .statsPanel span {
@@ -173,7 +278,7 @@
 }
 
 .highlight {
-    color: #1f2937;
+    color: var(--text-main);
     font-weight: bold;
 }
 
@@ -181,6 +286,7 @@
     color: #059669;
     font-weight: 600;
 }
+
 
 .correctBtn {
     border-color: #10b981 !important;
